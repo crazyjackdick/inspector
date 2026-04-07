@@ -164,7 +164,14 @@ const updateHeadersInPlace = (
 
   // Clear the old headers and apply the new ones.
   Object.keys(currentHeaders).forEach((key) => delete currentHeaders[key]);
-  Object.assign(currentHeaders, newHeaders);
+
+  // Safely copy only own properties, skipping prototype pollution attempts
+  for (const key of Object.keys(newHeaders)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      continue;
+    }
+    currentHeaders[key] = newHeaders[key];
+  }
 
   // Restore the Accept header.
   if (accept) {
